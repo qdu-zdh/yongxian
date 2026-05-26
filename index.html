@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>群体相变与涌现分析工作站</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0f172a; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+        canvas { display: block; }
+        .panel { background: rgba(30, 41, 59, 0.9); backdrop-filter: blur(12px); border-color: #334155; }
+        input[type=range] { accent-color: #38bdf8; }
+        .stat-box { background: rgba(15, 23, 42, 0.6); border: 1px solid #334155; border-radius: 0.5rem; padding: 0.75rem; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- 头部标题与顶栏 -->
+    <div class="px-6 py-3 panel border-b flex justify-between items-center z-10 shadow-lg">
+        <div>
+            <h1 class="text-xl font-extrabold text-sky-400 tracking-tight">复杂系统分析：群体涌现量化工作站</h1>
+            <p class="text-xs text-slate-400 mt-1">引入图论连通性分析与涌现自动探测机制，探索“多即不同”的数学边界。</p>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="resetSimulation()" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded font-bold shadow transition-colors flex items-center gap-2 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                重新开始 (重置时间)
+            </button>
+        </div>
+    </div>
+
+    <!-- 核心互动区 -->
+    <div class="flex-grow flex flex-col md:flex-row relative overflow-hidden">
+        
+        <!-- 左侧动画区 -->
+        <div class="flex-grow relative border-r border-slate-700">
+            <canvas id="simCanvas" class="w-full h-full bg-slate-900"></canvas>
+            
+            <!-- 涌现状态指示灯 -->
+            <div id="statusOverlay" class="absolute top-4 left-4 px-4 py-2 rounded-lg bg-slate-800/90 border border-slate-600 shadow-xl flex items-center gap-3 transition-all duration-300">
+                <div id="statusIndicator" class="w-3 h-3 rounded-full bg-slate-400 animate-pulse"></div>
+                <div>
+                    <div id="statusText" class="text-sm font-bold text-slate-200">系统初始化...</div>
+                    <div id="emergenceTimeText" class="text-xs text-slate-400 font-mono">T = 0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧数据分析与控制台 -->
+        <div class="w-full md:w-[400px] flex flex-col panel z-10 overflow-y-auto">
+            
+            <!-- 控制面板 -->
+            <div class="p-5 border-b border-slate-700">
+                <h2 class="text-sm font-bold text-sky-300 mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    系统环境变量
+                </h2>
+                
+                <div class="mb-5">
+                    <label class="block text-xs font-bold mb-2 text-slate-300">
+                        个体数量 (N) : 空间密度约束
+                        <span id="nCount" class="float-right text-sm text-sky-400 font-mono">100</span>
+                    </label>
+                    <input type="range" id="nSlider" min="10" max="800" value="100" class="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                        <span>10 (游离态)</span>
+                        <span>800 (高维流体态)</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold mb-2 text-slate-300">
+                        环境扰动强度 : 系统熵 (Vicsek Noise)
+                        <span id="noiseCount" class="float-right text-sm text-pink-400 font-mono">0.50</span>
+                    </label>
+                    <input type="range" id="noiseSlider" min="0" max="1.5" step="0.05" value="0.5" class="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer" style="accent-color: #f472b6;">
+                    <p class="text-[10px] text-slate-500 mt-1 leading-tight">注：噪声越大，群体越难达成共识。你可以在高噪声下测试需要多大的 N 才能“强行”引发涌现。</p>
+                </div>
+            </div>
+
+            <!-- 数据仪表盘 -->
+            <div class="p-5 border-b border-slate-700 bg-slate-800/30">
+                <h2 class="text-sm font-bold text-sky-300 mb-3">实时量化指标</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="stat-box">
+                        <div class="text-[10px] text-slate-400 mb-1">宏观极化度 (一致性)</div>
+                        <div id="valOrder" class="text-xl font-mono font-bold text-sky-400">0.00</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="text-[10px] text-slate-400 mb-1">最大连通占比 (LCC)</div>
+                        <div id="valLCC" class="text-xl font-mono font-bold text-orange-400">0.00%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="text-[10px] text-slate-400 mb-1">系统运行时长 (T)</div>
+                        <div id="valTime" class="text-lg font-mono font-bold text-slate-200">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="text-[10px] text-slate-400 mb-1">平均邻居数 (局部密度)</div>
+                        <div id="valAvgNeighbors" class="text-lg font-mono font-bold text-slate-200">0.0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据图表 -->
+            <div class="flex-grow p-5 flex flex-col min-h-[250px]">
+                <h3 class="text-sm font-bold mb-1 text-sky-300">时序演化与相变探测</h3>
+                <div class="flex items-center gap-4 text-[10px] mb-2">
+                    <span class="flex items-center gap-1 text-sky-400"><div class="w-2 h-2 bg-sky-400 rounded-full"></div> 极化度 (Order)</span>
+                    <span class="flex items-center gap-1 text-orange-400"><div class="w-2 h-2 bg-orange-400 rounded-full"></div> 连通性 (LCC)</span>
+                </div>
+                <div class="flex-grow relative bg-slate-900/80 rounded border border-slate-700 overflow-hidden">
+                    <canvas id="chartCanvas" class="absolute inset-0 w-full h-full"></canvas>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+<script>
+    // ==========================================
+    // 1. 向量与基础数学工具
+    // ==========================================
+    class Vec2 {
+        constructor(x, y) { this.x = x; this.y = y; }
+        add(v) { this.x += v.x; this.y += v.y; return this; }
+        sub(v) { this.x -= v.x; this.y -= v.y; return this; }
+        mult(n) { this.x *= n; this.y *= n; return this; }
+        div(n) { this.x /= n; this.y /= n; return this; }
+        magSq() { return this.x * this.x + this.y * this.y; }
+        mag() { return Math.sqrt(this.magSq()); }
+        normalize() { let m = this.mag(); if (m > 0) this.div(m); return this; }
+        limit(max) { if (this.magSq() > max*max) { this.normalize(); this.mult(max); } return this; }
+        heading() { return Math.atan2(this.y, this.x); }
+        static sub(v1, v2) { return new Vec2(v1.x - v2.x, v1.y - v2.y); }
+        static random2D() {
+            let angle = Math.random() * Math.PI * 2;
+            return new Vec2(Math.cos(angle), Math.sin(angle));
+        }
+    }
+
+    // 并查集 (Union-Find) 用于极速计算图连通性
+    class UnionFind {
+        constructor(size) {
+            this.parent = new Int32Array(size);
+            this.size = new Int32Array(size);
+            this.maxSize = 1;
+            for(let i=0; i<size; i++) {
+                this.parent[i] = i;
+                this.size[i] = 1;
+            }
+        }
+        find(i) {
+            let root = i;
+            while(root !== this.parent[root]) root = this.parent[root];
+            // 路径压缩
+            let curr = i;
+            while(curr !== root) {
+                let nxt = this.parent[curr];
+                this.parent[curr] = root;
+                curr = nxt;
+            }
+            return root;
+        }
+        union(i, j) {
+            let rootI = this.find(i);
+            let rootJ = this.find(j);
+            if(rootI !== rootJ) {
+                if(this.size[rootI] < this.size[rootJ]) {
+                    this.parent[rootI] = rootJ;
+                    this.size[rootJ] += this.size[rootI];
+                    if(this.size[rootJ] > this.maxSize) this.maxSize = this.size[rootJ];
+                } else {
+                    this.parent[rootJ] = rootI;
+                    this.size[rootI] += this.size[rootJ];
+                    if(this.size[rootI] > this.maxSize) this.maxSize = this.size[rootI];
+                }
+            }
+        }
+    }
+
+    // ==========================================
+    // 2. 智能体逻辑 (Boid)
+    // ==========================================
+    const PERCEPTION_RADIUS = 40; 
+    const SEPARATION_RADIUS = 20;
+
+    class Boid {
+        constructor(x, y) {
+            this.pos = new Vec2(x, y);
+            this.vel = Vec2.random2D().mult(Math.random() * 2 + 1);
+            this.acc = new Vec2(0, 0);
+            this.maxForce = 0.05; 
+            this.maxSpeed = 3.5;    
+        }
+
+        edges(w, h) {
+            if (this.pos.x > w) this.pos.x = 0; else if (this.pos.x < 0) this.pos.x = w;
+            if (this.pos.y > h) this.pos.y = 0; else if (this.pos.y < 0) this.pos.y = h;
+        }
+
+        flock(boids, noiseIntensity) {
+            let steerSep = new Vec2(0, 0);
+            let steerAli = new Vec2(0, 0);
+            let steerCoh = new Vec2(0, 0);
+            let total = 0, totalSep = 0;
+            
+            let pRadiusSq = PERCEPTION_RADIUS * PERCEPTION_RADIUS;
+            let sRadiusSq = SEPARATION_RADIUS * SEPARATION_RADIUS;
+
+            for (let other of boids) {
+                if (other === this) continue;
+                // 空间环绕距离计算 (Toroidal distance) - 简化处理，直接算直线距离以提升性能
+                let dx = this.pos.x - other.pos.x;
+                let dy = this.pos.y - other.pos.y;
+                let dSq = dx*dx + dy*dy;
+                
+                if (dSq < pRadiusSq) {
+                    steerAli.add(other.vel);
+                    steerCoh.add(other.pos);
+                    total++;
+                    if (dSq < sRadiusSq && dSq > 0) {
+                        let diff = new Vec2(dx, dy);
+                        let d = Math.sqrt(dSq);
+                        diff.normalize().div(d); 
+                        steerSep.add(diff);
+                        totalSep++;
+                    }
+                }
+            }
+
+            if (total > 0) {
+                steerAli.div(total).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+                steerCoh.div(total).sub(this.pos).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+            }
+            if (totalSep > 0) {
+                steerSep.div(totalSep).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce * 1.5);
+            }
+
+            // 规则权重
+            steerSep.mult(1.6);
+            steerAli.mult(1.2);
+            steerCoh.mult(0.9);
+
+            this.acc.add(steerSep).add(steerAli).add(steerCoh);
+            this.noiseLevel = noiseIntensity;
+        }
+
+        update() {
+            this.vel.add(this.acc);
+            this.vel.limit(this.maxSpeed);
+            
+            // 系统熵注入 (Vicsek Noise)
+            let heading = this.vel.heading();
+            heading += (Math.random() - 0.5) * this.noiseLevel;
+            
+            let speed = this.vel.mag();
+            this.vel.x = Math.cos(heading) * speed;
+            this.vel.y = Math.sin(heading) * speed;
+
+            this.pos.add(this.vel);
+            this.acc.mult(0); 
+        }
+
+        draw(ctx) {
+            let theta = this.vel.heading() + Math.PI / 2;
+            ctx.save();
+            ctx.translate(this.pos.x, this.pos.y);
+            ctx.rotate(theta);
+            ctx.beginPath();
+            ctx.moveTo(0, -6); ctx.lineTo(-3, 5); ctx.lineTo(3, 5); ctx.closePath();
+            ctx.fillStyle = '#38bdf8';
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    // ==========================================
+    // 3. 核心全局状态与分析引擎
+    // ==========================================
+    const simCanvas = document.getElementById('simCanvas');
+    const simCtx = simCanvas.getContext('2d');
+    const chartCanvas = document.getElementById('chartCanvas');
+    const chartCtx = chartCanvas.getContext('2d');
+    
+    // UI 元素
+    const uiN = document.getElementById('nCount');
+    const uiNoise = document.getElementById('noiseCount');
+    const uiValOrder = document.getElementById('valOrder');
+    const uiValLCC = document.getElementById('valLCC');
+    const uiValTime = document.getElementById('valTime');
+    const uiValNeighbors = document.getElementById('valAvgNeighbors');
+    const statusText = document.getElementById('statusText');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const statusOverlay = document.getElementById('statusOverlay');
+    const emergenceTimeText = document.getElementById('emergenceTimeText');
+
+    let boids = [];
+    let cw, ch, chartW, chartH;
+    let simTime = 0; // 全局仿真时间
+    let currentNoise = 0.5;
+
+    // 数据序列 (保存最近400帧用于绘图)
+    const MAX_HISTORY = 400;
+    let historyOrder = [];
+    let historyLCC = [];
+
+    // 涌现探测器状态机
+    let emergenceState = {
+        status: 'chaos', // 'chaos', 'transitioning', 'emerged'
+        timeAboveThreshold: 0,
+        emergenceTime: null,
+        ORDER_THRESHOLD: 0.70, // 判定极化的阈值
+        REQUIRED_FRAMES: 90    // 需要稳定保持的帧数 (防止偶然波动)
+    };
+
+    function resize() {
+        cw = simCanvas.parentElement.clientWidth;
+        ch = simCanvas.parentElement.clientHeight;
+        simCanvas.width = cw;
+        simCanvas.height = ch;
+        chartW = chartCanvas.parentElement.clientWidth;
+        chartH = chartCanvas.parentElement.clientHeight;
+        chartCanvas.width = chartW;
+        chartCanvas.height = chartH;
+    }
+    window.addEventListener('resize', resize);
+    
+    // 彻底重置系统
+    function resetSimulation() {
+        let n = parseInt(document.getElementById('nSlider').value);
+        currentNoise = parseFloat(document.getElementById('noiseSlider').value);
+        
+        boids = [];
+        for (let i = 0; i < n; i++) {
+            boids.push(new Boid(Math.random() * cw, Math.random() * ch));
+        }
+        
+        simTime = 0;
+        historyOrder = [];
+        historyLCC = [];
+        
+        emergenceState = {
+            status: 'chaos',
+            timeAboveThreshold: 0,
+            emergenceTime: null,
+            ORDER_THRESHOLD: 0.70,
+            REQUIRED_FRAMES: 90
+        };
+        
+        updateStatusUI();
+    }
+
+    // 滑块事件监听
+    document.getElementById('nSlider').addEventListener('input', (e) => {
+        uiN.innerText = e.target.value;
+        // 如果只是稍微调整数量，可以不重置系统，动态增减
+        let targetN = parseInt(e.target.value);
+        while(boids.length < targetN) boids.push(new Boid(Math.random() * cw, Math.random() * ch));
+        while(boids.length > targetN) boids.pop();
+        // 如果数量剧变，重置涌现探测器
+        emergenceState.status = 'chaos';
+        emergenceState.timeAboveThreshold = 0;
+        emergenceState.emergenceTime = null;
+    });
+
+    document.getElementById('noiseSlider').addEventListener('input', (e) => {
+        currentNoise = parseFloat(e.target.value);
+        uiNoise.innerText = currentNoise.toFixed(2);
+        // 噪声改变，破坏原有状态
+        emergenceState.status = 'chaos';
+        emergenceState.timeAboveThreshold = 0;
+    });
+
+
+    // ==========================================
+    // 4. 数学量化分析 (每一帧执行)
+    // ==========================================
+    function analyzeSwarm() {
+        let N = boids.length;
+        if (N === 0) return { order: 0, lccRatio: 0, avgDeg: 0 };
+
+        // 1. 计算极化度 (Order Parameter)
+        let sumX = 0, sumY = 0;
+        for (let b of boids) {
+            let speed = b.vel.mag();
+            if (speed > 0) {
+                sumX += b.vel.x / speed;
+                sumY += b.vel.y / speed;
+            }
+        }
+        let order = Math.hypot(sumX, sumY) / N;
+
+        // 2. 图论分析：连通性与度数 (使用优化的并查集)
+        let uf = new UnionFind(N);
+        let totalEdges = 0;
+        let pRadiusSq = PERCEPTION_RADIUS * PERCEPTION_RADIUS;
+
+        for (let i = 0; i < N; i++) {
+            for (let j = i + 1; j < N; j++) {
+                let dx = boids[i].pos.x - boids[j].pos.x;
+                let dy = boids[i].pos.y - boids[j].pos.y;
+                if ((dx*dx + dy*dy) < pRadiusSq) {
+                    uf.union(i, j);
+                    totalEdges++;
+                }
+            }
+        }
+        
+        let lccRatio = N > 0 ? (uf.maxSize / N) : 0;
+        let avgDeg = N > 0 ? (totalEdges * 2 / N) : 0;
+
+        return { order, lccRatio, avgDeg };
+    }
+
+    // 探测涌现状态机
+    function checkEmergence(order) {
+        if (emergenceState.status === 'emerged') {
+            // 如果已经涌现，但秩序崩溃了，退回混沌
+            if (order < emergenceState.ORDER_THRESHOLD - 0.15) {
+                emergenceState.status = 'chaos';
+                emergenceState.timeAboveThreshold = 0;
+                emergenceState.emergenceTime = null;
+            }
+            return;
+        }
+
+        if (order >= emergenceState.ORDER_THRESHOLD) {
+            emergenceState.timeAboveThreshold++;
+            emergenceState.status = 'transitioning';
+            
+            if (emergenceState.timeAboveThreshold >= emergenceState.REQUIRED_FRAMES) {
+                emergenceState.status = 'emerged';
+                emergenceState.emergenceTime = simTime;
+            }
+        } else {
+            // 中断恢复
+            emergenceState.timeAboveThreshold = Math.max(0, emergenceState.timeAboveThreshold - 2);
+            if (emergenceState.timeAboveThreshold === 0) emergenceState.status = 'chaos';
+        }
+    }
+
+    function updateStatusUI() {
+        if (emergenceState.status === 'chaos') {
+            statusText.innerText = "散沙态 (无涌现)";
+            statusIndicator.className = "w-3 h-3 rounded-full bg-slate-500 animate-pulse";
+            statusOverlay.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-slate-800/90 border border-slate-600 shadow flex items-center gap-3";
+            emergenceTimeText.innerText = `监控中 (T=${simTime})`;
+            uiValOrder.className = "text-xl font-mono font-bold text-slate-400";
+        } else if (emergenceState.status === 'transitioning') {
+            statusText.innerText = "相变中 (对抗熵增)";
+            statusIndicator.className = "w-3 h-3 rounded-full bg-yellow-400 animate-ping";
+            statusOverlay.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-yellow-900/80 border border-yellow-600 shadow flex items-center gap-3";
+            emergenceTimeText.innerText = `临界建立... ${Math.floor((emergenceState.timeAboveThreshold/emergenceState.REQUIRED_FRAMES)*100)}%`;
+            uiValOrder.className = "text-xl font-mono font-bold text-yellow-400";
+        } else if (emergenceState.status === 'emerged') {
+            statusText.innerText = "涌现达成 (宏观有序)";
+            statusIndicator.className = "w-3 h-3 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]";
+            statusOverlay.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-green-900/80 border border-green-500 shadow-[0_0_15px_rgba(74,222,128,0.3)] flex items-center gap-3";
+            emergenceTimeText.innerText = `达成时刻: T = ${emergenceState.emergenceTime}`;
+            uiValOrder.className = "text-xl font-mono font-bold text-green-400";
+        }
+    }
+
+    // ==========================================
+    // 5. 渲染与循环
+    // ==========================================
+    function drawChart() {
+        chartCtx.clearRect(0, 0, chartW, chartH);
+        
+        // 绘制坐标系辅助线
+        chartCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+        chartCtx.lineWidth = 1;
+        chartCtx.beginPath();
+        chartCtx.moveTo(0, chartH/2); chartCtx.lineTo(chartW, chartH/2);
+        chartCtx.stroke();
+        
+        chartCtx.fillStyle = 'rgba(148, 163, 184, 0.4)';
+        chartCtx.font = '10px sans-serif';
+        chartCtx.fillText("1.0", 5, 12);
+        chartCtx.fillText("0.5", 5, chartH/2 - 2);
+        chartCtx.fillText("0.0", 5, chartH - 5);
+
+        let len = historyOrder.length;
+        if (len === 0) return;
+
+        // 绘制 LCC 曲线 (橙色)
+        chartCtx.beginPath();
+        chartCtx.strokeStyle = 'rgba(251, 146, 60, 0.8)'; // orange-400
+        chartCtx.lineWidth = 1.5;
+        for (let i = 0; i < len; i++) {
+            let px = (i / MAX_HISTORY) * chartW;
+            let py = chartH - (historyLCC[i] * chartH);
+            if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+        }
+        chartCtx.stroke();
+
+        // 绘制 Order 曲线 (天蓝色)
+        chartCtx.beginPath();
+        chartCtx.strokeStyle = 'rgba(56, 189, 248, 1)'; // sky-400
+        chartCtx.lineWidth = 2;
+        for (let i = 0; i < len; i++) {
+            let px = (i / MAX_HISTORY) * chartW;
+            let py = chartH - (historyOrder[i] * chartH);
+            if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
+        }
+        chartCtx.stroke();
+
+        // 涌现时刻标记线
+        if (emergenceState.status === 'emerged' && emergenceState.emergenceTime !== null) {
+            // 计算涌现发生点在图表上的位置
+            let timeAgo = simTime - emergenceState.emergenceTime;
+            if (timeAgo < MAX_HISTORY) {
+                let px = chartW - (timeAgo / MAX_HISTORY) * chartW;
+                chartCtx.beginPath();
+                chartCtx.strokeStyle = 'rgba(74, 222, 128, 0.5)'; // green
+                chartCtx.setLineDash([4, 4]);
+                chartCtx.moveTo(px, 0);
+                chartCtx.lineTo(px, chartH);
+                chartCtx.stroke();
+                chartCtx.setLineDash([]);
+                chartCtx.fillStyle = 'rgba(74, 222, 128, 0.8)';
+                chartCtx.fillText("涌现点", px + 4, chartH/2 + 15);
+            }
+        }
+    }
+
+    function animate() {
+        simTime++;
+        
+        // 残影背景
+        simCtx.fillStyle = 'rgba(15, 23, 42, 0.3)';
+        simCtx.fillRect(0, 0, cw, ch);
+
+        // 更新个体
+        for (let b of boids) {
+            b.flock(boids, currentNoise);
+            b.update();
+            b.edges(cw, ch);
+            b.draw(simCtx);
+        }
+
+        // 数学分析
+        let stats = analyzeSwarm();
+        
+        // 记录历史数据
+        historyOrder.push(stats.order);
+        historyLCC.push(stats.lccRatio);
+        if (historyOrder.length > MAX_HISTORY) {
+            historyOrder.shift();
+            historyLCC.shift();
+        }
+
+        // 状态机处理
+        checkEmergence(stats.order);
+        
+        // UI 更新 (限制更新频率防卡顿)
+        if (simTime % 3 === 0) {
+            uiValOrder.innerText = stats.order.toFixed(3);
+            uiValLCC.innerText = (stats.lccRatio * 100).toFixed(1) + "%";
+            uiValNeighbors.innerText = stats.avgDeg.toFixed(1);
+            uiValTime.innerText = simTime;
+            updateStatusUI();
+        }
+
+        drawChart();
+        
+        requestAnimationFrame(animate);
+    }
+
+    // 初始化启动
+    window.onload = () => {
+        resize();
+        resetSimulation();
+        animate();
+    };
+
+</script>
+</body>
+</html>
