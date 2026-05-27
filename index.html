@@ -11,20 +11,33 @@
         .panel { background: rgba(30, 41, 59, 0.9); backdrop-filter: blur(12px); border-color: #334155; }
         input[type=range] { accent-color: #38bdf8; }
         .stat-box { background: rgba(15, 23, 42, 0.6); border: 1px solid #334155; border-radius: 0.5rem; padding: 0.75rem; }
+        
+        /* 模态框滚动条美化 */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        
+        /* 数学公式简易样式 */
+        .math { font-family: "Times New Roman", Times, serif; font-style: italic; letter-spacing: 1px; }
     </style>
 </head>
-<body class="flex flex-col h-screen">
+<body class="flex flex-col h-screen relative">
 
     <!-- 头部标题与顶栏 -->
     <div class="px-6 py-3 panel border-b flex justify-between items-center z-10 shadow-lg">
         <div>
-            <h1 class="text-xl font-extrabold text-sky-400 tracking-tight">复杂系统分析：群体涌现量化工作站</h1>
-            <p class="text-xs text-slate-400 mt-1">引入图论连通性分析与涌现自动探测机制，探索“多即不同”的数学边界。</p>
+            <h1 class="text-xl font-extrabold text-sky-400 tracking-tight">复杂系统分析：群体涌现量化工作站 <span class="text-xs text-yellow-400 font-normal border border-yellow-500 rounded px-1 ml-2"></span></h1>
+            <p class="text-xs text-slate-400 mt-1">20 大奠基性群体动力学模型，量化涌现边界。</p>
         </div>
         <div class="flex gap-4">
+            <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded font-bold shadow transition-colors flex items-center gap-2 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477-4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                20大模型理论与公式百科
+            </button>
             <button onclick="resetSimulation()" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded font-bold shadow transition-colors flex items-center gap-2 text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                重新开始 (重置时间)
+                重新开始
             </button>
         </div>
     </div>
@@ -47,34 +60,68 @@
         </div>
 
         <!-- 右侧数据分析与控制台 -->
-        <div class="w-full md:w-[400px] flex flex-col panel z-10 overflow-y-auto">
+        <div class="w-full md:w-[400px] flex flex-col panel z-10 overflow-y-auto custom-scrollbar">
             
             <!-- 控制面板 -->
             <div class="p-5 border-b border-slate-700">
                 <h2 class="text-sm font-bold text-sky-300 mb-4 flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                    系统环境变量
+                    系统底层规则与环境变量
                 </h2>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-bold mb-2 text-slate-300">群体动力学模型 (微观规则)</label>
+                    <select id="modelSelector" class="w-full bg-slate-800 border border-slate-600 text-slate-200 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block p-2 outline-none">
+                        <optgroup label="仿生与自然宏观群落">
+                            <option value="boids">1. Reynolds Boids (经典三原则)</option>
+                            <option value="couzin">2. Couzin Model (绝对优先级三区)</option>
+                            <option value="topological">3. Topological Flocking (无标度抗撕裂)</option>
+                            <option value="visualcone">4. Visual Cone Boids (带盲区的不对称感知)</option>
+                            <option value="predator" class="text-red-300 bg-slate-700">5. Predator-Prey (捕食者逃逸/形散神聚) ✨</option>
+                        </optgroup>
+                        <optgroup label="非平衡物理与自驱动粒子">
+                            <option value="vicsek">6. Vicsek Model (纯向列相变/粒子自旋)</option>
+                            <option value="nematic" class="text-purple-300 bg-slate-700">7. Active Nematics (液晶向列相/拓扑缺陷) ✨</option>
+                            <option value="abp">8. Active Brownian Particles (MIPS 活力相分离)</option>
+                            <option value="rtp">9. Run-and-Tumble (大肠杆菌游走模型)</option>
+                            <option value="alj">10. Active Lennard-Jones (分子势能结晶)</option>
+                            <option value="chiral">11. Chiral Active Matter (手性活性涡旋)</option>
+                            <option value="kuramoto">12. Kuramoto Model (非线性相位同步)</option>
+                            <option value="swarmalator">13. Swarmalators (相位空间双重耦合)</option>
+                            <option value="dorsogna" class="text-amber-300 bg-slate-700">14. D'Orsogna (纯距离吸引排斥/自发涡旋) ✨</option>
+                        </optgroup>
+                        <optgroup label="控制论与人工智能">
+                            <option value="olfati">15. Olfati-Saber Flocking (李雅普诺夫完美群游)</option>
+                            <option value="degroot">16. DeGroot (线性一致性网络)</option>
+                            <option value="cuckersmale">17. Cucker-Smale Model (距离衰减积分群游)</option>
+                            <option value="pso">18. PSO (粒子群优化算法/靶向收敛)</option>
+                        </optgroup>
+                        <optgroup label="社会物理学">
+                            <option value="hk">19. Hegselmann-Krause (有界信任/意见碎片化)</option>
+                            <option value="helbing" class="text-blue-300 bg-slate-700">20. Helbing Social Force (社会力/人流模型) ✨</option>
+                        </optgroup>
+                    </select>
+                </div>
                 
-                <div class="mb-5">
+                <div class="mb-4">
                     <label class="block text-xs font-bold mb-2 text-slate-300">
                         个体数量 (N) : 空间密度约束
-                        <span id="nCount" class="float-right text-sm text-sky-400 font-mono">100</span>
+                        <span id="nCount" class="float-right text-sm text-sky-400 font-mono">200</span>
                     </label>
-                    <input type="range" id="nSlider" min="10" max="800" value="100" class="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer">
+                    <input type="range" id="nSlider" min="10" max="800" step="10" value="200" class="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer">
                     <div class="flex justify-between text-[10px] text-slate-500 mt-1">
-                        <span>10 (游离态)</span>
-                        <span>800 (高维流体态)</span>
+                        <span>10 (游离气态)</span>
+                        <span>800 (高密度极限)</span>
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold mb-2 text-slate-300">
-                        环境扰动强度 : 系统熵 (Vicsek Noise)
+                        环境扰动强度 : 系统熵 (Noise)
                         <span id="noiseCount" class="float-right text-sm text-pink-400 font-mono">0.50</span>
                     </label>
-                    <input type="range" id="noiseSlider" min="0" max="1.5" step="0.05" value="0.5" class="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer" style="accent-color: #f472b6;">
-                    <p class="text-[10px] text-slate-500 mt-1 leading-tight">注：噪声越大，群体越难达成共识。你可以在高噪声下测试需要多大的 N 才能“强行”引发涌现。</p>
+                    <input type="range" id="noiseSlider" min="0" max="2.0" step="0.05" value="0.5" class="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer" style="accent-color: #f472b6;">
+                    <p class="text-[10px] text-slate-500 mt-1 leading-tight">测试在高强度的系统熵下，需要多大的系统规模 N (增加网络密度) 才能强行镇压混沌引发群体一致性。</p>
                 </div>
             </div>
 
@@ -83,7 +130,7 @@
                 <h2 class="text-sm font-bold text-sky-300 mb-3">实时量化指标</h2>
                 <div class="grid grid-cols-2 gap-3">
                     <div class="stat-box">
-                        <div class="text-[10px] text-slate-400 mb-1">宏观极化度 (一致性)</div>
+                        <div class="text-[10px] text-slate-400 mb-1">宏观极化度 (Polar/Nematic)</div>
                         <div id="valOrder" class="text-xl font-mono font-bold text-sky-400">0.00</div>
                     </div>
                     <div class="stat-box">
@@ -105,8 +152,8 @@
             <div class="flex-grow p-5 flex flex-col min-h-[250px]">
                 <h3 class="text-sm font-bold mb-1 text-sky-300">时序演化与相变探测</h3>
                 <div class="flex items-center gap-4 text-[10px] mb-2">
-                    <span class="flex items-center gap-1 text-sky-400"><div class="w-2 h-2 bg-sky-400 rounded-full"></div> 极化度 (Order)</span>
-                    <span class="flex items-center gap-1 text-orange-400"><div class="w-2 h-2 bg-orange-400 rounded-full"></div> 连通性 (LCC)</span>
+                    <span class="flex items-center gap-1 text-sky-400"><div class="w-2 h-2 bg-sky-400 rounded-full" id="legendOrderColor"></div> 主探测指标 (Order或LCC)</span>
+                    <span class="flex items-center gap-1 text-slate-500"><div class="w-2 h-2 bg-slate-500 rounded-full"></div> 次级指标</span>
                 </div>
                 <div class="flex-grow relative bg-slate-900/80 rounded border border-slate-700 overflow-hidden">
                     <canvas id="chartCanvas" class="absolute inset-0 w-full h-full"></canvas>
@@ -116,12 +163,157 @@
         </div>
     </div>
 
+    <!-- 理论与公式百科模态框 (Modal) -->
+    <div id="theoryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="relative bg-slate-800 border border-slate-600 shadow-2xl rounded-xl w-11/12 max-w-7xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div class="flex justify-between items-center p-5 border-b border-slate-700 bg-slate-900">
+                <h2 class="text-xl font-bold text-yellow-400">20 群体模型：数学与涌现机制</h2>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scrollbar text-slate-300 space-y-6 text-sm leading-relaxed">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 列 1: 仿生与自然 -->
+                    <div class="space-y-6">
+                        <div class="border-b border-slate-700 pb-2"><h2 class="text-base font-black text-white">🌿 仿生学与自然动力学</h2></div>
+                        <section>
+                            <h3 class="font-bold text-sky-400">1. Reynolds Boids</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-sky-200">a = w_{sep}S + w_{ali}A + w_{coh}C</div>
+                            <p class="text-[11px] text-slate-400 mt-1">计算机图形学奠基。避撞、对齐、吸引线性叠加。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-amber-400">2. Couzin Model</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-amber-200">If (d < R_r) { Escape } else { Align+Coh }</div>
+                            <p class="text-[11px] text-slate-400 mt-1">生物绝对优先级法则。避撞优先导致高密度下涌现困难，引发内耗。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-yellow-400">3. Topological Flocking</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-yellow-200">Network = K nearest (K=6~7)</div>
+                            <p class="text-[11px] text-slate-400 mt-1">解释椋鸟群。基于拓扑连接而非物理距离，赋予群体无与伦比的抗撕裂韧性。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-teal-400">4. Visual Cone Boids</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-teal-200">FOV = 270° (Blind spot behind)</div>
+                            <p class="text-[11px] text-slate-400 mt-1">打破物理的全向对称感知。加入后视盲区，群体会涌现出前锋带状或流线型结构。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-red-500">5. Predator-Prey ✨</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-red-200">Prey: a += w_{flee} * Flee(Predator)</div>
+                            <p class="text-[11px] text-slate-400 mt-1">追捕演化模型。观察猎物如何在捕食者周围自发形成“液泡”以规避攻击。</p>
+                        </section>
+                    </div>
+
+                    <!-- 列 2: 非平衡物理 (极化与相变) -->
+                    <div class="space-y-6">
+                        <div class="border-b border-slate-700 pb-2"><h2 class="text-base font-black text-white">⚛️ 物理学 (向列相与对齐)</h2></div>
+                        <section>
+                            <h3 class="font-bold text-violet-400">6. Vicsek Model</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-violet-200">\theta_i(t+1) = \langle \theta_j(t) \rangle_R + \eta</div>
+                            <p class="text-[11px] text-slate-400 mt-1">统计物理最简相变模型。恒速游走，纯极化对称性破缺。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-fuchsia-300">7. Active Nematics ✨</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-fuchsia-100">Nematic align: average \exp(2i\theta)</div>
+                            <p class="text-[11px] text-slate-400 mt-1">液晶活性物质(如微管)。无头尾之分(夹角180度算平行)。引发特殊的拓扑缺陷(Topological Defects)。此模型采用极化度公式为向列序参数。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-purple-400">11. Chiral Active Matter</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-purple-200">\theta_i(t+1) = \langle \theta_j \rangle + \omega_{spin}</div>
+                            <p class="text-[11px] text-slate-400 mt-1">加入恒定固有自旋。系统无法走向直线极化，而是涌现出宏大且同步的巨型相干涡旋。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-pink-400">12. Kuramoto Model</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-pink-200">\dot{\theta}_i = \omega_i + \frac{K}{N} \sum \sin(\theta_j - \theta_i)</div>
+                            <p class="text-[11px] text-slate-400 mt-1">研究相位振荡器。超过90度夹角时耦合力反降，揭示了非线性同步的深层机制。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-rose-400">13. Swarmalators</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-rose-200">Space & Phase bidirectionally coupled</div>
+                            <p class="text-[11px] text-slate-400 mt-1">前沿物理 (2017)。相位(颜色)影响空间引力。涌现出令人震撼的“彩虹分离环状晶体”。</p>
+                        </section>
+                    </div>
+
+                    <!-- 列 3: 非平衡物理 (结构与聚簇) -->
+                    <div class="space-y-6">
+                        <div class="border-b border-slate-700 pb-2"><h2 class="text-base font-black text-white">🔮 物理学 (结构与活性流体)</h2></div>
+                        <section>
+                            <h3 class="font-bold text-red-400">8. ABP (MIPS 相分离)</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-red-200">\dot{r}_i = v_0 p_i + \mu \sum F_{rep}</div>
+                            <p class="text-[11px] text-slate-400 mt-1">没有方向对齐。仅依靠恒定动力与体积碰撞。在致密处“因拥挤而减速”，自发分离成气态与固态大聚簇。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-orange-400">9. Run-and-Tumble (RTP)</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-orange-200">Straight(T_{run}) -> RandomDir(T_{tumble})</div>
+                            <p class="text-[11px] text-slate-400 mt-1">大肠杆菌模型。纯直行与随机翻滚。验证纯随机个体在高密度下依然会引发结构聚集(LCC增加)。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-indigo-400">10. Active Lennard-Jones</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-indigo-200">V(r) = 4\epsilon [(\sigma/r)^{12} - (\sigma/r)^6]</div>
+                            <p class="text-[11px] text-slate-400 mt-1">经典分子动能势场 + 活性驱动力。观察“活性气体”瞬间坍缩结晶成极其致密的固态六方晶格。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-amber-500">14. D'Orsogna Model ✨</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-amber-200">U(r) = -C_a e^{-r/l_a} + C_r e^{-r/l_r}</div>
+                            <p class="text-[11px] text-slate-400 mt-1">无速度对齐。仅依靠软核吸引与排斥以及瑞利摩擦力。在空间收敛出巨大的自组织“甜甜圈(Milling Torus)”。</p>
+                        </section>
+                    </div>
+
+                    <!-- 列 4: 控制、系统与AI社会 -->
+                    <div class="space-y-6">
+                        <div class="border-b border-slate-700 pb-2"><h2 class="text-base font-black text-white">⚙️ 控制论、数学与AI社会</h2></div>
+                        <section>
+                            <h3 class="font-bold text-emerald-400">15. Olfati-Saber Flocking ✨</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-emerald-200">u_i = -\nabla \phi_\alpha + \sum a_{ij}(v_j - v_i)</div>
+                            <p class="text-[11px] text-slate-400 mt-1"><strong>完美重构！</strong>控制论圣杯模型。使用光滑 $\alpha$ 势函数与速度阻尼，保证了李雅普诺夫稳定、无碰撞的丝滑网络。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-green-400">16. DeGroot Consensus</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-green-200">x_i(t+1) = x_i(t) + \alpha \sum(x_j - x_i)</div>
+                            <p class="text-[11px] text-slate-400 mt-1">线性一致性基石。只要通信拓扑包含生成树，局部误差必定收敛于全局共识。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-cyan-400">17. Cucker-Smale</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-cyan-200">Weight \propto (1 + r^2)^{-\beta}</div>
+                            <p class="text-[11px] text-slate-400 mt-1">应用数学证明：只要交互力随距离衰减不快于 $\beta<1/2$（长尾），群体必无条件涌现极化。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-yellow-500">18. PSO (粒子群优化)</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-yellow-200">v_i = w v_i + c_1(pBest - x) + c_2(gBest - x)</div>
+                            <p class="text-[11px] text-slate-400 mt-1">群体智能算法。粒子受自身与群体全局记忆拉扯，坍缩至目标最优点（靶心）。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-lime-400">19. Hegselmann-Krause</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-lime-200">Only sync if |x_i - x_j| \le \epsilon</div>
+                            <p class="text-[11px] text-slate-400 mt-1">社会物理学。仅与意见相近者交流，导致网络断裂与经典的“意见碎片化”。</p>
+                        </section>
+                        <section>
+                            <h3 class="font-bold text-blue-400">20. Helbing Social Force ✨</h3>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[10px] mt-1 text-blue-200">F_{soc} = A \exp(-d_{ij}/B) \cdot n_{ij}</div>
+                            <p class="text-[11px] text-slate-400 mt-1">社会行人流模型。目标驱动 + 指数级人际排斥力。再现早高峰的拥挤与宏观流体流动。</p>
+                        </section>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 <script>
     // ==========================================
-    // 1. 向量与基础数学工具
+    // 0. 模态框逻辑与全局变量
+    // ==========================================
+    function openModal() { document.getElementById('theoryModal').classList.remove('hidden'); }
+    function closeModal() { document.getElementById('theoryModal').classList.add('hidden'); }
+
+    // ==========================================
+    // 1. 向量与图论分析工具
     // ==========================================
     class Vec2 {
         constructor(x, y) { this.x = x; this.y = y; }
+        copy() { return new Vec2(this.x, this.y); }
         add(v) { this.x += v.x; this.y += v.y; return this; }
         sub(v) { this.x -= v.x; this.y -= v.y; return this; }
         mult(n) { this.x *= n; this.y *= n; return this; }
@@ -131,6 +323,7 @@
         normalize() { let m = this.mag(); if (m > 0) this.div(m); return this; }
         limit(max) { if (this.magSq() > max*max) { this.normalize(); this.mult(max); } return this; }
         heading() { return Math.atan2(this.y, this.x); }
+        distSq(v) { let dx = this.x - v.x, dy = this.y - v.y; return dx*dx + dy*dy; }
         static sub(v1, v2) { return new Vec2(v1.x - v2.x, v1.y - v2.y); }
         static random2D() {
             let angle = Math.random() * Math.PI * 2;
@@ -138,21 +331,16 @@
         }
     }
 
-    // 并查集 (Union-Find) 用于极速计算图连通性
     class UnionFind {
         constructor(size) {
             this.parent = new Int32Array(size);
             this.size = new Int32Array(size);
             this.maxSize = 1;
-            for(let i=0; i<size; i++) {
-                this.parent[i] = i;
-                this.size[i] = 1;
-            }
+            for(let i=0; i<size; i++) { this.parent[i] = i; this.size[i] = 1; }
         }
         find(i) {
             let root = i;
             while(root !== this.parent[root]) root = this.parent[root];
-            // 路径压缩
             let curr = i;
             while(curr !== root) {
                 let nxt = this.parent[curr];
@@ -178,19 +366,39 @@
         }
     }
 
-    // ==========================================
-    // 2. 智能体逻辑 (Boid)
-    // ==========================================
-    const PERCEPTION_RADIUS = 40; 
-    const SEPARATION_RADIUS = 20;
+    // 辅助角度归一化 (-PI to PI)
+    function normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+    }
 
-    class Boid {
+    // ==========================================
+    // 2. 多态智能体逻辑 (Agent)
+    // ==========================================
+    class Agent {
         constructor(x, y) {
             this.pos = new Vec2(x, y);
-            this.vel = Vec2.random2D().mult(Math.random() * 2 + 1);
+            this.vel = Vec2.random2D().mult(3);
             this.acc = new Vec2(0, 0);
-            this.maxForce = 0.05; 
-            this.maxSpeed = 3.5;    
+            
+            this.maxSpeed = 3.5; 
+            this.maxForce = 0.15;
+            this.id = Math.random(); 
+
+            // Swarmalator 
+            this.phase = Math.random() * Math.PI * 2; 
+
+            // RTP
+            this.rtpState = 'run';
+            this.rtpTimer = Math.floor(Math.random() * 40) + 10;
+
+            // PSO
+            this.pBest = this.pos.copy();
+            this.pBestVal = -Infinity;
+
+            // Helbing 目标点
+            this.goal = null;
         }
 
         edges(w, h) {
@@ -198,36 +406,25 @@
             if (this.pos.y > h) this.pos.y = 0; else if (this.pos.y < 0) this.pos.y = h;
         }
 
-        flock(boids, noiseIntensity) {
-            let steerSep = new Vec2(0, 0);
-            let steerAli = new Vec2(0, 0);
-            let steerCoh = new Vec2(0, 0);
+        // --- 1. Boids ---
+        flockBoids(agents, noise) {
+            let steerSep = new Vec2(0,0), steerAli = new Vec2(0,0), steerCoh = new Vec2(0,0);
             let total = 0, totalSep = 0;
-            
-            let pRadiusSq = PERCEPTION_RADIUS * PERCEPTION_RADIUS;
-            let sRadiusSq = SEPARATION_RADIUS * SEPARATION_RADIUS;
+            let pRadSq = 45 * 45, sRadSq = 20 * 20;
 
-            for (let other of boids) {
+            for (let other of agents) {
                 if (other === this) continue;
-                // 空间环绕距离计算 (Toroidal distance) - 简化处理，直接算直线距离以提升性能
-                let dx = this.pos.x - other.pos.x;
-                let dy = this.pos.y - other.pos.y;
+                let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
                 let dSq = dx*dx + dy*dy;
-                
-                if (dSq < pRadiusSq) {
-                    steerAli.add(other.vel);
-                    steerCoh.add(other.pos);
-                    total++;
-                    if (dSq < sRadiusSq && dSq > 0) {
+                if (dSq < pRadSq) {
+                    steerAli.add(other.vel); steerCoh.add(other.pos); total++;
+                    if (dSq < sRadSq && dSq > 0) {
                         let diff = new Vec2(dx, dy);
-                        let d = Math.sqrt(dSq);
-                        diff.normalize().div(d); 
-                        steerSep.add(diff);
-                        totalSep++;
+                        diff.normalize().div(Math.sqrt(dSq)); 
+                        steerSep.add(diff); totalSep++;
                     }
                 }
             }
-
             if (total > 0) {
                 steerAli.div(total).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
                 steerCoh.div(total).sub(this.pos).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
@@ -236,172 +433,789 @@
                 steerSep.div(totalSep).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce * 1.5);
             }
 
-            // 规则权重
-            steerSep.mult(1.6);
-            steerAli.mult(1.2);
-            steerCoh.mult(0.9);
-
-            this.acc.add(steerSep).add(steerAli).add(steerCoh);
-            this.noiseLevel = noiseIntensity;
-        }
-
-        update() {
+            this.acc.add(steerSep.mult(1.5)).add(steerAli.mult(1.0)).add(steerCoh.mult(0.9));
             this.vel.add(this.acc);
             this.vel.limit(this.maxSpeed);
-            
-            // 系统熵注入 (Vicsek Noise)
-            let heading = this.vel.heading();
-            heading += (Math.random() - 0.5) * this.noiseLevel;
-            
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise;
             let speed = this.vel.mag();
-            this.vel.x = Math.cos(heading) * speed;
-            this.vel.y = Math.sin(heading) * speed;
-
-            this.pos.add(this.vel);
-            this.acc.mult(0); 
+            this.vel.x = Math.cos(heading) * speed; this.vel.y = Math.sin(heading) * speed;
+            this.pos.add(this.vel); this.acc.mult(0);
         }
 
-        draw(ctx) {
-            let theta = this.vel.heading() + Math.PI / 2;
+        // --- 2. Couzin ---
+        flockCouzin(agents, noise) {
+            let R_r = 15, R_o = 35, R_a = 55; 
+            let R_r_sq = R_r * R_r, R_o_sq = R_o * R_o, R_a_sq = R_a * R_a;
+            let sepVec = new Vec2(0,0), aliVec = new Vec2(0,0), cohVec = new Vec2(0,0);
+            let inRepulsion = false, countAli = 0, countCoh = 0;
+
+            for (let other of agents) {
+                if (other === this) continue;
+                let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
+                let dSq = dx*dx + dy*dy;
+                if (dSq < R_r_sq) {
+                    sepVec.add(new Vec2(dx, dy).normalize()); inRepulsion = true;
+                } else if (!inRepulsion) {
+                    if (dSq < R_o_sq) {
+                        let velMag = other.vel.mag();
+                        if(velMag > 0) aliVec.add(new Vec2(other.vel.x/velMag, other.vel.y/velMag));
+                        countAli++;
+                    } else if (dSq < R_a_sq) {
+                        cohVec.add(new Vec2(-dx, -dy).normalize()); countCoh++;
+                    }
+                }
+            }
+            let desiredDir = new Vec2(0, 0);
+            if (inRepulsion) desiredDir = sepVec;
+            else {
+                if (countAli > 0) aliVec.normalize();
+                if (countCoh > 0) cohVec.normalize();
+                desiredDir = aliVec.add(cohVec);
+            }
+
+            let currentHeading = this.vel.heading();
+            if (desiredDir.magSq() > 0) {
+                let targetHeading = desiredDir.heading();
+                let diff = normalizeAngle(targetHeading - currentHeading);
+                let maxTurn = 0.15;
+                if (diff > maxTurn) diff = maxTurn; if (diff < -maxTurn) diff = -maxTurn;
+                currentHeading += diff;
+            }
+            currentHeading += (Math.random() - 0.5) * noise; 
+            this.vel.x = Math.cos(currentHeading) * 3.0; this.vel.y = Math.sin(currentHeading) * 3.0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 3. Topological ---
+        flockTopological(agents, noise) {
+            let K = 6; 
+            let neighborData = [];
+            for (let other of agents) {
+                if (other === this) continue;
+                neighborData.push({ agent: other, dSq: this.pos.distSq(other.pos) });
+            }
+            neighborData.sort((a, b) => a.dSq - b.dSq);
+            let nearest = neighborData.slice(0, K);
+
+            let steerSep = new Vec2(0,0), steerAli = new Vec2(0,0), steerCoh = new Vec2(0,0);
+            let totalSep = 0, sRadSq = 20 * 20;
+
+            for (let item of nearest) {
+                let other = item.agent; let dSq = item.dSq;
+                steerAli.add(other.vel); steerCoh.add(other.pos);
+                if (dSq < sRadSq && dSq > 0) {
+                    let diff = Vec2.sub(this.pos, other.pos).normalize().div(Math.sqrt(dSq));
+                    steerSep.add(diff); totalSep++;
+                }
+            }
+            if (nearest.length > 0) {
+                steerAli.div(nearest.length).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+                steerCoh.div(nearest.length).sub(this.pos).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+            }
+            if (totalSep > 0) steerSep.div(totalSep).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce * 2.0);
+
+            this.acc.add(steerSep.mult(1.5)).add(steerAli.mult(1.0)).add(steerCoh.mult(0.8));
+            this.vel.add(this.acc).limit(this.maxSpeed);
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise;
+            let speed = this.vel.mag();
+            this.vel.x = Math.cos(heading) * speed; this.vel.y = Math.sin(heading) * speed;
+            this.pos.add(this.vel); this.acc.mult(0);
+        }
+
+        // --- 4. Visual Cone ---
+        flockVisualCone(agents, noise) {
+            let steerSep = new Vec2(0,0), steerAli = new Vec2(0,0), steerCoh = new Vec2(0,0);
+            let total = 0, totalSep = 0;
+            let pRadSq = 50 * 50, sRadSq = 20 * 20;
+            let fov = Math.PI * 1.5; // 270 degrees 
+
+            let myHeading = this.vel.heading();
+
+            for (let other of agents) {
+                if (other === this) continue;
+                let dx = other.pos.x - this.pos.x, dy = other.pos.y - this.pos.y;
+                let dSq = dx*dx + dy*dy;
+
+                if (dSq < pRadSq) {
+                    let angleToOther = Math.atan2(dy, dx);
+                    let diffAngle = Math.abs(normalizeAngle(angleToOther - myHeading));
+                    
+                    if (diffAngle < fov / 2) {
+                        steerAli.add(other.vel); steerCoh.add(other.pos); total++;
+                        if (dSq < sRadSq && dSq > 0) {
+                            let diff = new Vec2(dx, dy).normalize().div(Math.sqrt(dSq)); 
+                            steerSep.add(diff); totalSep++;
+                        }
+                    }
+                }
+            }
+
+            if (total > 0) {
+                steerAli.div(total).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+                steerCoh.div(total).sub(this.pos).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+            }
+            if (totalSep > 0) steerSep.div(totalSep).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce * 1.5);
+
+            this.acc.add(steerSep.mult(1.5)).add(steerAli.mult(1.0)).add(steerCoh.mult(0.9));
+            this.vel.add(this.acc).limit(this.maxSpeed);
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise;
+            let speed = this.vel.mag();
+            this.vel.x = Math.cos(heading) * speed; this.vel.y = Math.sin(heading) * speed;
+            this.pos.add(this.vel); this.acc.mult(0);
+        }
+
+        // --- 5. Predator-Prey ---
+        flockPredator(agents, noise) {
+            let isPredator = (this === agents[0]);
+            
+            if (isPredator) {
+                // 捕食者：寻找最近的猎物并追击
+                let closest = null, minDist = Infinity;
+                for (let i=1; i<agents.length; i++) {
+                    let d = this.pos.distSq(agents[i].pos);
+                    if (d < minDist) { minDist = d; closest = agents[i]; }
+                }
+                if (closest) {
+                    let desired = Vec2.sub(closest.pos, this.pos).normalize().mult(4.0); // predator max speed
+                    let steer = Vec2.sub(desired, this.vel).limit(0.2);
+                    this.vel.add(steer);
+                }
+                this.vel.limit(4.0);
+                this.pos.add(this.vel);
+            } else {
+                // 猎物：Boids + 强烈逃离捕食者
+                let steerSep = new Vec2(0,0), steerAli = new Vec2(0,0), steerCoh = new Vec2(0,0), steerFlee = new Vec2(0,0);
+                let total = 0, totalSep = 0;
+                let predator = agents[0];
+                let distToPredSq = this.pos.distSq(predator.pos);
+                
+                // 逃逸优先级最高
+                if (distToPredSq < 100 * 100) {
+                    steerFlee = Vec2.sub(this.pos, predator.pos).normalize().mult(this.maxSpeed).sub(this.vel).limit(0.5);
+                }
+
+                for (let i=1; i<agents.length; i++) {
+                    let other = agents[i];
+                    if (other === this) continue;
+                    let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
+                    let dSq = dx*dx + dy*dy;
+                    if (dSq < 45*45) {
+                        steerAli.add(other.vel); steerCoh.add(other.pos); total++;
+                        if (dSq < 20*20 && dSq > 0) {
+                            steerSep.add(new Vec2(dx, dy).normalize().div(Math.sqrt(dSq))); totalSep++;
+                        }
+                    }
+                }
+                
+                if (total > 0) {
+                    steerAli.div(total).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+                    steerCoh.div(total).sub(this.pos).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+                }
+                if (totalSep > 0) steerSep.div(totalSep).normalize().mult(this.maxSpeed).sub(this.vel).limit(this.maxForce * 1.5);
+
+                this.acc.add(steerSep.mult(1.5)).add(steerAli.mult(1.0)).add(steerCoh.mult(0.9)).add(steerFlee.mult(3.5)); // Flee is strong
+                this.vel.add(this.acc).limit(this.maxSpeed);
+                
+                let heading = this.vel.heading() + (Math.random() - 0.5) * noise;
+                let speed = this.vel.mag();
+                this.vel.x = Math.cos(heading) * speed; this.vel.y = Math.sin(heading) * speed;
+                this.pos.add(this.vel); this.acc.mult(0);
+            }
+        }
+
+        // --- 6. Vicsek ---
+        flockVicsek(agents, noise) {
+            let sumSin = 0, sumCos = 0, total = 0, rSq = 35 * 35; 
+            for (let other of agents) {
+                if (this.pos.distSq(other.pos) < rSq) {
+                    let h = other.vel.heading(); sumSin += Math.sin(h); sumCos += Math.cos(h); total++;
+                }
+            }
+            let avgHeading = this.vel.heading();
+            if (total > 0) avgHeading = Math.atan2(sumSin, sumCos);
+
+            let v0 = 3.0; 
+            let finalHeading = avgHeading + (Math.random() - 0.5) * (noise * 1.5); 
+            this.vel.x = Math.cos(finalHeading) * v0; this.vel.y = Math.sin(finalHeading) * v0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 7. Active Nematics (向列相) ---
+        flockNematic(agents, noise) {
+            let sumSin2 = 0, sumCos2 = 0, total = 0, rSq = 35 * 35; 
+            for (let other of agents) {
+                if (this.pos.distSq(other.pos) < rSq) {
+                    // Nematic alignment: average exp(2i*theta)
+                    let h = other.vel.heading(); 
+                    sumSin2 += Math.sin(2 * h); 
+                    sumCos2 += Math.cos(2 * h); 
+                    total++;
+                }
+            }
+            let myH = this.vel.heading();
+            let avgHeading = myH;
+            if (total > 0) {
+                avgHeading = Math.atan2(sumSin2, sumCos2) / 2.0;
+                // Choose the axis direction closest to current heading
+                let d1 = Math.abs(normalizeAngle(avgHeading - myH));
+                let d2 = Math.abs(normalizeAngle((avgHeading + Math.PI) - myH));
+                if (d2 < d1) avgHeading += Math.PI;
+            }
+
+            let v0 = 2.5; 
+            let finalHeading = avgHeading + (Math.random() - 0.5) * (noise * 1.5); 
+            this.vel.x = Math.cos(finalHeading) * v0; this.vel.y = Math.sin(finalHeading) * v0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 8. ABP (MIPS) ---
+        flockABP(agents, noise) {
+            let repX = 0, repY = 0, R = 10, intRadSq = (2.5 * R) * (2.5 * R);
+            for(let other of agents) {
+                if(other === this) continue;
+                let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
+                let dSq = dx*dx + dy*dy;
+                if(dSq < intRadSq && dSq > 0.1) {
+                    let d = Math.sqrt(dSq);
+                    let force = (2.5*R - d) * 0.3; 
+                    repX += (dx/d) * force; repY += (dy/d) * force;
+                }
+            }
+            let heading = this.vel.heading() + (Math.random() - 0.5) * (noise * 1.5);
+            let v0 = 2.0; 
+            this.vel.x = Math.cos(heading) * v0 + repX; this.vel.y = Math.sin(heading) * v0 + repY;
+            this.pos.add(this.vel);
+        }
+
+        // --- 9. RTP (Run and Tumble) ---
+        flockRTP(agents, noise) {
+            this.rtpTimer--;
+            if (this.rtpTimer <= 0) {
+                if (this.rtpState === 'run') {
+                    this.rtpState = 'tumble'; this.rtpTimer = Math.floor(Math.random() * 10) + 5; 
+                } else {
+                    this.rtpState = 'run'; this.rtpTimer = Math.floor(Math.random() * 50) + 20;
+                    let h = Math.random() * Math.PI * 2;
+                    this.vel.x = Math.cos(h) * 3.0; this.vel.y = Math.sin(h) * 3.0;
+                }
+            }
+            let repX = 0, repY = 0, intRadSq = 22 * 22;
+            for(let other of agents) {
+                if(other === this) continue;
+                let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
+                let dSq = dx*dx + dy*dy;
+                if(dSq < intRadSq && dSq > 0.1) {
+                    let d = Math.sqrt(dSq);
+                    let force = (22 - d) * 0.4; 
+                    repX += (dx/d) * force; repY += (dy/d) * force;
+                }
+            }
+            if (this.rtpState === 'run') {
+                let h = this.vel.heading() + (Math.random() - 0.5) * noise;
+                this.vel.x = Math.cos(h) * 3.0 + repX; this.vel.y = Math.sin(h) * 3.0 + repY;
+            } else {
+                this.vel.x = repX; this.vel.y = repY;
+            }
+            this.pos.add(this.vel);
+        }
+
+        // --- 10. Active Lennard-Jones ---
+        flockALJ(agents, noise) {
+            let forceX = 0, forceY = 0;
+            let sigma = 20, epsilon = 15.0, cutoffSq = (sigma * 3.0) * (sigma * 3.0);
+            for(let other of agents) {
+                if(other === this) continue;
+                let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
+                let dSq = dx*dx + dy*dy;
+                if(dSq < cutoffSq && dSq > 1.0) {
+                    let r = Math.sqrt(dSq);
+                    let sr6 = Math.pow(sigma / r, 6);
+                    let mag = 24 * epsilon * (2 * sr6*sr6 - sr6) / r;
+                    if (mag > 10.0) mag = 10.0; if (mag < -10.0) mag = -10.0;
+                    forceX += (dx/r) * mag; forceY += (dy/r) * mag;
+                }
+            }
+            let v0 = 1.8;
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise;
+            this.vel.x = Math.cos(heading) * v0 + forceX * 0.15;
+            this.vel.y = Math.sin(heading) * v0 + forceY * 0.15;
+            this.vel.limit(6.0);
+            this.pos.add(this.vel);
+        }
+
+        // --- 11. Chiral ---
+        flockChiral(agents, noise) {
+            let sumSin = 0, sumCos = 0, total = 0, rSq = 35 * 35; 
+            for (let other of agents) {
+                if (this.pos.distSq(other.pos) < rSq) {
+                    let h = other.vel.heading(); sumSin += Math.sin(h); sumCos += Math.cos(h); total++;
+                }
+            }
+            let avgHeading = this.vel.heading();
+            if (total > 0) avgHeading = Math.atan2(sumSin, sumCos);
+
+            let v0 = 2.5, omega = 0.15; 
+            let finalHeading = avgHeading + omega + (Math.random() - 0.5) * (noise * 1.5); 
+            this.vel.x = Math.cos(finalHeading) * v0; this.vel.y = Math.sin(finalHeading) * v0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 12. Kuramoto ---
+        flockKuramoto(agents, noise) {
+            let sumSinDiff = 0, count = 0, rSq = 45 * 45;
+            let myHeading = this.vel.heading();
+            for (let other of agents) {
+                if (other === this) continue;
+                if (this.pos.distSq(other.pos) < rSq) {
+                    sumSinDiff += Math.sin(other.vel.heading() - myHeading); count++;
+                }
+            }
+            if (count > 0) myHeading += (0.8 / count) * sumSinDiff; 
+            myHeading += (Math.random() - 0.5) * noise;
+            this.vel.x = Math.cos(myHeading) * 3.0; this.vel.y = Math.sin(myHeading) * 3.0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 13. Swarmalators ---
+        flockSwarmalator(agents, noise) {
+            let J = 1.0, v_x = 0, v_y = 0, d_phase = 0, total = 0;
+            for(let other of agents) {
+                if (other === this) continue;
+                let dx = other.pos.x - this.pos.x, dy = other.pos.y - this.pos.y;
+                let dSq = dx*dx + dy*dy;
+                if (dSq > 0.1 && dSq < 150*150) { 
+                    let d = Math.sqrt(dSq);
+                    let phase_diff = other.phase - this.phase;
+                    let spatial_att = 1.0 + J * Math.cos(phase_diff);
+                    let spatial_rep = 25.0 / d; 
+                    let force = (spatial_att - spatial_rep);
+                    
+                    v_x += (dx/d) * force; v_y += (dy/d) * force;
+                    d_phase += (Math.sin(phase_diff) / d) * -0.5; 
+                    total++;
+                }
+            }
+            if (total > 0) { v_x /= (total * 0.2); v_y /= (total * 0.2); d_phase /= total; }
+            this.vel.x = v_x; this.vel.y = v_y; this.vel.limit(3.0); 
+            this.pos.add(this.vel);
+            
+            this.phase += d_phase + (Math.random()-0.5)*noise*0.2;
+            if(this.phase > Math.PI*2) this.phase -= Math.PI*2;
+            if(this.phase < 0) this.phase += Math.PI*2;
+        }
+
+        // --- 14. D'Orsogna (Milling / Attract-Repel) ---
+        flockDorsogna(agents, noise) {
+            let forceX = 0, forceY = 0;
+            let la = 50, lr = 15, Ca = 0.5, Cr = 1.5;
+
+            for (let other of agents) {
+                if (other === this) continue;
+                let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
+                let d = Math.sqrt(dx*dx + dy*dy);
+                if (d > 0 && d < 100) { 
+                    let fa = (Ca / la) * Math.exp(-d / la); 
+                    let fr = (Cr / lr) * Math.exp(-d / lr);
+                    let mag = fr - fa; // 斥力正，引力负。斥力向外推
+                    forceX += (dx/d) * mag; forceY += (dy/d) * mag;
+                }
+            }
+
+            // Rayleigh friction
+            let alpha = 0.5, beta = 0.5 / 9.0; 
+            let vSq = this.vel.magSq();
+            let propulsion = alpha - beta * vSq;
+            
+            this.acc.x = forceX + propulsion * this.vel.x;
+            this.acc.y = forceY + propulsion * this.vel.y;
+
+            let heading = Math.atan2(this.acc.y, this.acc.x) + (Math.random() - 0.5) * noise;
+            let accMag = this.acc.mag();
+            this.acc.x = Math.cos(heading) * accMag; this.acc.y = Math.sin(heading) * accMag;
+
+            this.vel.add(this.acc).limit(4.5); 
+            this.pos.add(this.vel); this.acc.mult(0);
+        }
+
+        // --- 15. Olfati-Saber (李雅普诺夫完美群游) ---
+        flockOlfati(agents, noise) {
+            let r = 45, d = 20; 
+            let sumAccX = 0, sumAccY = 0;
+            
+            for (let other of agents) {
+                if (other === this) continue;
+                let dx = other.pos.x - this.pos.x, dy = other.pos.y - this.pos.y;
+                let distSq = dx*dx + dy*dy;
+
+                if (distSq > 0 && distSq < r*r) {
+                    let dist = Math.sqrt(distSq);
+                    // Smooth potential gradient
+                    let force = 0;
+                    if (dist < d) force = -3.0 * Math.pow(1 - dist/d, 2);
+                    else force = 1.0 * (dist - d) / (r - d); 
+                    
+                    // Velocity Consensus / Damping
+                    let dvX = other.vel.x - this.vel.x;
+                    let dvY = other.vel.y - this.vel.y;
+                    
+                    sumAccX += (dx/dist) * force + 0.1 * dvX;
+                    sumAccY += (dy/dist) * force + 0.1 * dvY;
+                }
+            }
+            
+            // Navigational feedback to avoid deadlocks
+            let speed = this.vel.mag(), desiredSpeed = 2.5, navX = 0, navY = 0;
+            if (speed > 0.1) {
+                navX = (this.vel.x / speed) * (desiredSpeed - speed) * 0.2;
+                navY = (this.vel.y / speed) * (desiredSpeed - speed) * 0.2;
+            } else { navX = Math.random()-0.5; navY = Math.random()-0.5; }
+
+            this.acc.x = sumAccX + navX; this.acc.y = sumAccY + navY;
+            this.vel.add(this.acc).limit(4.0);
+
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise * 0.4;
+            speed = this.vel.mag(); if (speed < 1.0) speed = 1.0; 
+            this.vel.x = Math.cos(heading) * speed; this.vel.y = Math.sin(heading) * speed;
+            this.pos.add(this.vel); this.acc.mult(0);
+        }
+
+        // --- 16. DeGroot Consensus ---
+        flockDeGroot(agents, noise) {
+            let rSq = 45 * 45, sumVelX = 0, sumVelY = 0, count = 0;
+            for (let other of agents) {
+                if (other === this) continue;
+                if (this.pos.distSq(other.pos) < rSq) {
+                    sumVelX += other.vel.x; sumVelY += other.vel.y; count++;
+                }
+            }
+            if (count > 0) {
+                let alpha = 0.1; 
+                this.vel.x += alpha * ((sumVelX / count) - this.vel.x);
+                this.vel.y += alpha * ((sumVelY / count) - this.vel.y);
+            }
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise * 0.8;
+            this.vel.x = Math.cos(heading) * 3.0; this.vel.y = Math.sin(heading) * 3.0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 17. Cucker-Smale ---
+        flockCuckerSmale(agents, noise) {
+            let accX = 0, accY = 0, H = 1.0, beta = 0.5; 
+            for (let other of agents) {
+                if (other === this) continue;
+                let dSq = this.pos.distSq(other.pos);
+                if (dSq < 60000) { 
+                    let weight = H / Math.pow(1 + (dSq / 100), beta); 
+                    accX += weight * (other.vel.x - this.vel.x);
+                    accY += weight * (other.vel.y - this.vel.y);
+                }
+            }
+            this.vel.x += accX * 0.05; this.vel.y += accY * 0.05;
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise * 0.8;
+            this.vel.x = Math.cos(heading) * 3.0; this.vel.y = Math.sin(heading) * 3.0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 18. PSO ---
+        flockPSO(cw, ch, noise) {
+            let center = new Vec2(cw/2, ch/2);
+            let fitness = -this.pos.distSq(center); 
+            if (fitness > this.pBestVal) { this.pBestVal = fitness; this.pBest = this.pos.copy(); }
+            if (fitness > window.gBestVal) { window.gBestVal = fitness; window.gBest = this.pos.copy(); }
+
+            let w = 0.7, c1 = 1.0, c2 = 1.5, r1 = Math.random(), r2 = Math.random();
+            if (window.gBest) {
+                this.vel.x = w * this.vel.x + c1*r1*(this.pBest.x - this.pos.x)*0.01 + c2*r2*(window.gBest.x - this.pos.x)*0.01;
+                this.vel.y = w * this.vel.y + c1*r1*(this.pBest.y - this.pos.y)*0.01 + c2*r2*(window.gBest.y - this.pos.y)*0.01;
+            }
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise;
+            let speed = this.vel.mag();
+            this.vel.x = Math.cos(heading) * speed; this.vel.y = Math.sin(heading) * speed;
+            this.vel.limit(4.0); this.pos.add(this.vel);
+        }
+
+        // --- 19. Hegselmann-Krause ---
+        flockHK(agents, noise) {
+            let epsilon = Math.PI / 4, rSq = 50 * 50, sumSin = 0, sumCos = 0, count = 0;
+            let myHeading = this.vel.heading();
+
+            for (let other of agents) {
+                if (this.pos.distSq(other.pos) < rSq) {
+                    let otherHeading = other.vel.heading();
+                    let diff = Math.abs(normalizeAngle(otherHeading - myHeading));
+                    if (diff <= epsilon) { 
+                        sumSin += Math.sin(otherHeading); sumCos += Math.cos(otherHeading); count++;
+                    }
+                }
+            }
+            if (count > 0) {
+                let avgHeading = Math.atan2(sumSin, sumCos);
+                myHeading += 0.2 * normalizeAngle(avgHeading - myHeading); 
+            }
+            myHeading += (Math.random() - 0.5) * noise;
+            this.vel.x = Math.cos(myHeading) * 3.0; this.vel.y = Math.sin(myHeading) * 3.0;
+            this.pos.add(this.vel);
+        }
+
+        // --- 20. Helbing Social Force ---
+        flockHelbing(agents, noise, cw, ch) {
+            // Assign random goal if none or reached
+            if (!this.goal || this.pos.distSq(this.goal) < 100) {
+                this.goal = new Vec2(Math.random()*cw, Math.random()*ch);
+            }
+
+            // 1. Goal force (relaxation)
+            let desiredDir = Vec2.sub(this.goal, this.pos).normalize().mult(this.maxSpeed);
+            let forceX = (desiredDir.x - this.vel.x) * 0.1;
+            let forceY = (desiredDir.y - this.vel.y) * 0.1;
+
+            // 2. Social Repulsion F = A * exp((r_ij - d)/B) * n_ij
+            let A = 2.0, B = 0.3, R = 10;
+            let intRadSq = 45 * 45;
+
+            for (let other of agents) {
+                if (other === this) continue;
+                let dx = this.pos.x - other.pos.x, dy = this.pos.y - other.pos.y;
+                let dSq = dx*dx + dy*dy;
+                if (dSq < intRadSq && dSq > 0) {
+                    let dist = Math.sqrt(dSq);
+                    let overlap = (2*R - dist);
+                    let repMag = A * Math.exp(overlap / B);
+                    if (repMag > 5.0) repMag = 5.0; // limit force
+                    forceX += (dx/dist) * repMag;
+                    forceY += (dy/dist) * repMag;
+                }
+            }
+
+            this.acc.x = forceX; this.acc.y = forceY;
+            this.vel.add(this.acc).limit(this.maxSpeed);
+            
+            let heading = this.vel.heading() + (Math.random() - 0.5) * noise;
+            let speed = this.vel.mag();
+            this.vel.x = Math.cos(heading) * speed; this.vel.y = Math.sin(heading) * speed;
+            this.pos.add(this.vel); this.acc.mult(0);
+        }
+
+        // --- 统一分发 ---
+        step(agents, modelType, noise, cw, ch) {
+            switch(modelType) {
+                case 'boids': this.flockBoids(agents, noise); break;
+                case 'couzin': this.flockCouzin(agents, noise); break;
+                case 'topological': this.flockTopological(agents, noise); break;
+                case 'visualcone': this.flockVisualCone(agents, noise); break;
+                case 'predator': this.flockPredator(agents, noise); break;
+                case 'vicsek': this.flockVicsek(agents, noise); break;
+                case 'nematic': this.flockNematic(agents, noise); break;
+                case 'abp': this.flockABP(agents, noise); break;
+                case 'rtp': this.flockRTP(agents, noise); break;
+                case 'alj': this.flockALJ(agents, noise); break;
+                case 'chiral': this.flockChiral(agents, noise); break;
+                case 'kuramoto': this.flockKuramoto(agents, noise); break;
+                case 'swarmalator': this.flockSwarmalator(agents, noise); break;
+                case 'dorsogna': this.flockDorsogna(agents, noise); break;
+                case 'olfati': this.flockOlfati(agents, noise); break;
+                case 'degroot': this.flockDeGroot(agents, noise); break;
+                case 'cuckersmale': this.flockCuckerSmale(agents, noise); break;
+                case 'pso': this.flockPSO(cw, ch, noise); break;
+                case 'hk': this.flockHK(agents, noise); break;
+                case 'helbing': this.flockHelbing(agents, noise, cw, ch); break;
+            }
+        }
+
+        draw(ctx, modelType) {
+            let theta = this.vel.heading();
             ctx.save();
             ctx.translate(this.pos.x, this.pos.y);
-            ctx.rotate(theta);
+            
             ctx.beginPath();
-            ctx.moveTo(0, -6); ctx.lineTo(-3, 5); ctx.lineTo(3, 5); ctx.closePath();
-            ctx.fillStyle = '#38bdf8';
-            ctx.fill();
+            if (modelType === 'nematic') {
+                // Rods for nematics
+                ctx.rotate(theta);
+                ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+                ctx.lineWidth = 3; ctx.lineCap = 'round';
+            } else if (modelType === 'predator' && this === window.currentAgents[0]) {
+                // Predator
+                ctx.rotate(theta + Math.PI/2);
+                ctx.moveTo(0, -10); ctx.lineTo(-6, 8); ctx.lineTo(6, 8);
+            } else if (modelType === 'abp' || modelType === 'alj' || modelType === 'rtp' || modelType === 'swarmalator' || modelType === 'dorsogna' || modelType === 'helbing') {
+                ctx.arc(0, 0, 4, 0, Math.PI*2);
+            } else {
+                ctx.rotate(theta + Math.PI/2);
+                if (modelType === 'degroot' || modelType === 'cuckersmale' || modelType === 'olfati' || modelType === 'pso') {
+                    ctx.moveTo(0, -6); ctx.lineTo(-4, 0); ctx.lineTo(0, 6); ctx.lineTo(4, 0); 
+                } else if (modelType === 'kuramoto' || modelType === 'hk') {
+                    ctx.moveTo(0, -6); ctx.lineTo(-2, 4); ctx.lineTo(2, 4); 
+                } else {
+                    ctx.moveTo(0, -6); ctx.lineTo(-3, 5); ctx.lineTo(3, 5); 
+                }
+            }
+            
+            if (modelType === 'nematic') {
+                ctx.strokeStyle = '#c084fc';
+                ctx.shadowBlur = 8; ctx.shadowColor = '#a855f7';
+                ctx.stroke();
+            } else {
+                ctx.closePath();
+                const colors = {
+                    'boids': {f: '#38bdf8', g: '#0ea5e9'},         
+                    'couzin': {f: '#f59e0b', g: '#d97706'},        
+                    'topological': {f: '#fde047', g: '#eab308'},   
+                    'visualcone': {f: '#2dd4bf', g: '#0d9488'},    
+                    'vicsek': {f: '#a78bfa', g: '#8b5cf6'},        
+                    'abp': {f: '#f87171', g: '#ef4444'},           
+                    'rtp': {f: '#fb923c', g: '#ea580c'},           
+                    'alj': {f: '#818cf8', g: '#6366f1'},           
+                    'chiral': {f: '#c084fc', g: '#a855f7'},        
+                    'kuramoto': {f: '#f472b6', g: '#ec4899'},      
+                    'olfati': {f: '#34d399', g: '#10b981'},
+                    'degroot': {f: '#10b981', g: '#059669'},       
+                    'cuckersmale': {f: '#22d3ee', g: '#06b6d4'},
+                    'pso': {f: '#facc15', g: '#eab308'},
+                    'hk': {f: '#a3e635', g: '#65a30d'},
+                    'dorsogna': {f: '#fcd34d', g: '#f59e0b'},
+                    'helbing': {f: '#93c5fd', g: '#3b82f6'},
+                    'predator': {f: '#94a3b8', g: '#64748b'} // prey color
+                };
+
+                if (modelType === 'swarmalator') {
+                    let hue = (this.phase / (Math.PI*2)) * 360;
+                    ctx.fillStyle = `hsl(${hue}, 90%, 65%)`;
+                    ctx.shadowBlur = 8; ctx.shadowColor = `hsl(${hue}, 100%, 50%)`;
+                } else if (modelType === 'predator' && this === window.currentAgents[0]) {
+                    ctx.fillStyle = '#ef4444'; ctx.shadowBlur = 12; ctx.shadowColor = '#dc2626';
+                } else {
+                    let col = colors[modelType];
+                    ctx.fillStyle = col.f; ctx.shadowBlur = 8; ctx.shadowColor = col.g;
+                }
+                ctx.fill();
+            }
             ctx.restore();
         }
     }
 
     // ==========================================
-    // 3. 核心全局状态与分析引擎
+    // 3. 全局状态与分析引擎
     // ==========================================
     const simCanvas = document.getElementById('simCanvas');
     const simCtx = simCanvas.getContext('2d');
     const chartCanvas = document.getElementById('chartCanvas');
     const chartCtx = chartCanvas.getContext('2d');
     
-    // UI 元素
     const uiN = document.getElementById('nCount');
     const uiNoise = document.getElementById('noiseCount');
     const uiValOrder = document.getElementById('valOrder');
     const uiValLCC = document.getElementById('valLCC');
     const uiValTime = document.getElementById('valTime');
     const uiValNeighbors = document.getElementById('valAvgNeighbors');
-    const statusText = document.getElementById('statusText');
-    const statusIndicator = document.getElementById('statusIndicator');
-    const statusOverlay = document.getElementById('statusOverlay');
-    const emergenceTimeText = document.getElementById('emergenceTimeText');
-
-    let boids = [];
+    const modelSelector = document.getElementById('modelSelector');
+    const legendOrderColor = document.getElementById('legendOrderColor');
+    
+    let agents = [];
+    window.currentAgents = agents; // exported for predator check
     let cw, ch, chartW, chartH;
-    let simTime = 0; // 全局仿真时间
+    let simTime = 0; 
     let currentNoise = 0.5;
+    let currentModel = 'boids';
 
-    // 数据序列 (保存最近400帧用于绘图)
+    window.gBest = null;
+    window.gBestVal = -Infinity;
+
     const MAX_HISTORY = 400;
     let historyOrder = [];
     let historyLCC = [];
 
-    // 涌现探测器状态机
-    let emergenceState = {
-        status: 'chaos', // 'chaos', 'transitioning', 'emerged'
-        timeAboveThreshold: 0,
-        emergenceTime: null,
-        ORDER_THRESHOLD: 0.70, // 判定极化的阈值
-        REQUIRED_FRAMES: 90    // 需要稳定保持的帧数 (防止偶然波动)
+    let emergenceState = { status: 'chaos', timeAboveThreshold: 0, emergenceTime: null, THRESHOLD: 0.70, REQUIRED_FRAMES: 90 };
+
+    const MODEL_COLORS = {
+        'boids': '#38bdf8', 'couzin': '#f59e0b', 'topological': '#fde047', 'visualcone': '#2dd4bf', 'predator': '#ef4444',
+        'vicsek': '#a78bfa', 'nematic': '#c084fc', 'abp': '#f87171', 'rtp': '#fb923c', 'alj': '#818cf8', 'chiral': '#c084fc',
+        'kuramoto': '#f472b6', 'swarmalator': '#fb7185', 'dorsogna': '#fcd34d', 'olfati': '#34d399', 'degroot': '#10b981', 
+        'cuckersmale': '#22d3ee', 'pso': '#facc15', 'hk': '#a3e635', 'helbing': '#93c5fd'
     };
 
+    function isStructuralModel(m) {
+        return ['abp', 'rtp', 'alj', 'chiral', 'swarmalator', 'dorsogna', 'pso', 'helbing', 'predator'].includes(m);
+    }
+
     function resize() {
-        cw = simCanvas.parentElement.clientWidth;
-        ch = simCanvas.parentElement.clientHeight;
-        simCanvas.width = cw;
-        simCanvas.height = ch;
-        chartW = chartCanvas.parentElement.clientWidth;
-        chartH = chartCanvas.parentElement.clientHeight;
-        chartCanvas.width = chartW;
-        chartCanvas.height = chartH;
+        cw = simCanvas.parentElement.clientWidth; ch = simCanvas.parentElement.clientHeight;
+        simCanvas.width = cw; simCanvas.height = ch;
+        chartW = chartCanvas.parentElement.clientWidth; chartH = chartCanvas.parentElement.clientHeight;
+        chartCanvas.width = chartW; chartCanvas.height = chartH;
     }
     window.addEventListener('resize', resize);
     
-    // 彻底重置系统
     function resetSimulation() {
         let n = parseInt(document.getElementById('nSlider').value);
         currentNoise = parseFloat(document.getElementById('noiseSlider').value);
+        currentModel = modelSelector.value;
         
-        boids = [];
-        for (let i = 0; i < n; i++) {
-            boids.push(new Boid(Math.random() * cw, Math.random() * ch));
+        legendOrderColor.style.backgroundColor = MODEL_COLORS[currentModel];
+
+        agents = []; window.currentAgents = agents;
+        window.gBest = null; window.gBestVal = -Infinity;
+        for (let i = 0; i < n; i++) agents.push(new Agent(Math.random() * cw, Math.random() * ch));
+        
+        simTime = 0; historyOrder = []; historyLCC = [];
+        
+        let struct = isStructuralModel(currentModel);
+        let thresh = 0.70;
+        if (struct) {
+            if (currentModel === 'pso') thresh = 0.90;
+            else if (currentModel === 'dorsogna') thresh = 0.50; // Milling LCC
+            else thresh = 0.45;
         }
         
-        simTime = 0;
-        historyOrder = [];
-        historyLCC = [];
-        
-        emergenceState = {
-            status: 'chaos',
-            timeAboveThreshold: 0,
-            emergenceTime: null,
-            ORDER_THRESHOLD: 0.70,
-            REQUIRED_FRAMES: 90
-        };
-        
+        emergenceState = { status: 'chaos', timeAboveThreshold: 0, emergenceTime: null, THRESHOLD: thresh, REQUIRED_FRAMES: 90 };
         updateStatusUI();
     }
 
-    // 滑块事件监听
+    modelSelector.addEventListener('change', resetSimulation);
     document.getElementById('nSlider').addEventListener('input', (e) => {
         uiN.innerText = e.target.value;
-        // 如果只是稍微调整数量，可以不重置系统，动态增减
         let targetN = parseInt(e.target.value);
-        while(boids.length < targetN) boids.push(new Boid(Math.random() * cw, Math.random() * ch));
-        while(boids.length > targetN) boids.pop();
-        // 如果数量剧变，重置涌现探测器
-        emergenceState.status = 'chaos';
-        emergenceState.timeAboveThreshold = 0;
-        emergenceState.emergenceTime = null;
+        while(agents.length < targetN) agents.push(new Agent(Math.random() * cw, Math.random() * ch));
+        while(agents.length > targetN) agents.pop();
+        emergenceState.status = 'chaos'; emergenceState.timeAboveThreshold = 0;
     });
-
     document.getElementById('noiseSlider').addEventListener('input', (e) => {
-        currentNoise = parseFloat(e.target.value);
-        uiNoise.innerText = currentNoise.toFixed(2);
-        // 噪声改变，破坏原有状态
-        emergenceState.status = 'chaos';
-        emergenceState.timeAboveThreshold = 0;
+        currentNoise = parseFloat(e.target.value); uiNoise.innerText = currentNoise.toFixed(2);
+        emergenceState.status = 'chaos'; emergenceState.timeAboveThreshold = 0;
     });
 
-
-    // ==========================================
-    // 4. 数学量化分析 (每一帧执行)
-    // ==========================================
     function analyzeSwarm() {
-        let N = boids.length;
+        let N = agents.length;
         if (N === 0) return { order: 0, lccRatio: 0, avgDeg: 0 };
 
-        // 1. 计算极化度 (Order Parameter)
-        let sumX = 0, sumY = 0;
-        for (let b of boids) {
-            let speed = b.vel.mag();
-            if (speed > 0) {
-                sumX += b.vel.x / speed;
-                sumY += b.vel.y / speed;
+        let sumX = 0, sumY = 0, sumNemX = 0, sumNemY = 0;
+        let validAgents = 0;
+
+        for (let a of agents) {
+            if (currentModel === 'predator' && a === agents[0]) continue; // exclude predator
+            let speed = a.vel.mag();
+            if (speed > 0) { 
+                let vx = a.vel.x / speed, vy = a.vel.y / speed;
+                sumX += vx; sumY += vy; 
+                sumNemX += (vx*vx - vy*vy); sumNemY += (2*vx*vy);
+                validAgents++;
             }
         }
-        let order = Math.hypot(sumX, sumY) / N;
+        
+        let polar = validAgents > 0 ? Math.hypot(sumX, sumY) / validAgents : 0;
+        let nematic = validAgents > 0 ? Math.hypot(sumNemX, sumNemY) / validAgents : 0;
+        let order = (currentModel === 'nematic') ? nematic : polar;
 
-        // 2. 图论分析：连通性与度数 (使用优化的并查集)
         let uf = new UnionFind(N);
         let totalEdges = 0;
-        let pRadiusSq = PERCEPTION_RADIUS * PERCEPTION_RADIUS;
+        let rSq = 45*45;
+        if(['abp','rtp'].includes(currentModel)) rSq = 25*25;
+        if(['alj','dorsogna'].includes(currentModel)) rSq = 40*40;
+        if(['pso','helbing'].includes(currentModel)) rSq = 60*60; 
 
         for (let i = 0; i < N; i++) {
             for (let j = i + 1; j < N; j++) {
-                let dx = boids[i].pos.x - boids[j].pos.x;
-                let dy = boids[i].pos.y - boids[j].pos.y;
-                if ((dx*dx + dy*dy) < pRadiusSq) {
-                    uf.union(i, j);
-                    totalEdges++;
+                if (agents[i].pos.distSq(agents[j].pos) < rSq) {
+                    uf.union(i, j); totalEdges++;
                 }
             }
         }
@@ -412,148 +1226,135 @@
         return { order, lccRatio, avgDeg };
     }
 
-    // 探测涌现状态机
-    function checkEmergence(order) {
+    function checkEmergence(stats) {
+        let struct = isStructuralModel(currentModel);
+        let currentMetricValue = struct ? stats.lccRatio : stats.order;
+
         if (emergenceState.status === 'emerged') {
-            // 如果已经涌现，但秩序崩溃了，退回混沌
-            if (order < emergenceState.ORDER_THRESHOLD - 0.15) {
-                emergenceState.status = 'chaos';
-                emergenceState.timeAboveThreshold = 0;
-                emergenceState.emergenceTime = null;
+            if (currentMetricValue < emergenceState.THRESHOLD - 0.15) {
+                emergenceState.status = 'chaos'; emergenceState.timeAboveThreshold = 0; emergenceState.emergenceTime = null;
             }
             return;
         }
 
-        if (order >= emergenceState.ORDER_THRESHOLD) {
-            emergenceState.timeAboveThreshold++;
-            emergenceState.status = 'transitioning';
-            
+        if (currentMetricValue >= emergenceState.THRESHOLD) {
+            emergenceState.timeAboveThreshold++; emergenceState.status = 'transitioning';
             if (emergenceState.timeAboveThreshold >= emergenceState.REQUIRED_FRAMES) {
-                emergenceState.status = 'emerged';
-                emergenceState.emergenceTime = simTime;
+                emergenceState.status = 'emerged'; emergenceState.emergenceTime = simTime;
             }
         } else {
-            // 中断恢复
             emergenceState.timeAboveThreshold = Math.max(0, emergenceState.timeAboveThreshold - 2);
             if (emergenceState.timeAboveThreshold === 0) emergenceState.status = 'chaos';
         }
     }
 
     function updateStatusUI() {
+        const st = document.getElementById('statusText'), ind = document.getElementById('statusIndicator');
+        const over = document.getElementById('statusOverlay'), timeTx = document.getElementById('emergenceTimeText');
+        let struct = isStructuralModel(currentModel);
+        
+        uiValOrder.className = "text-xl font-mono font-bold text-slate-400"; uiValLCC.className = "text-xl font-mono font-bold text-orange-400";
+        uiValOrder.style.color = ''; uiValLCC.style.color = '';
+
+        if (!struct) {
+            uiValOrder.className = "text-xl font-mono font-bold " + (emergenceState.status === 'emerged' ? "text-green-400" : (emergenceState.status === 'transitioning' ? "text-yellow-400" : "text-sky-400"));
+            uiValOrder.style.color = (emergenceState.status === 'emerged' ? '#4ade80' : (emergenceState.status === 'transitioning' ? '#facc15' : MODEL_COLORS[currentModel]));
+        } else {
+            uiValLCC.className = "text-xl font-mono font-bold " + (emergenceState.status === 'emerged' ? "text-green-400" : (emergenceState.status === 'transitioning' ? "text-yellow-400" : "text-orange-400"));
+            uiValOrder.style.color = '#64748b'; 
+        }
+
         if (emergenceState.status === 'chaos') {
-            statusText.innerText = "散沙态 (无涌现)";
-            statusIndicator.className = "w-3 h-3 rounded-full bg-slate-500 animate-pulse";
-            statusOverlay.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-slate-800/90 border border-slate-600 shadow flex items-center gap-3";
-            emergenceTimeText.innerText = `监控中 (T=${simTime})`;
-            uiValOrder.className = "text-xl font-mono font-bold text-slate-400";
+            st.innerText = struct ? "气态散沙 (无宏观聚簇)" : "散沙态 (无极化涌现)";
+            ind.className = "w-3 h-3 rounded-full bg-slate-500 animate-pulse";
+            over.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-slate-800/90 border border-slate-600 shadow flex items-center gap-3";
+            timeTx.innerText = `监控中 (T=${simTime})`;
         } else if (emergenceState.status === 'transitioning') {
-            statusText.innerText = "相变中 (对抗熵增)";
-            statusIndicator.className = "w-3 h-3 rounded-full bg-yellow-400 animate-ping";
-            statusOverlay.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-yellow-900/80 border border-yellow-600 shadow flex items-center gap-3";
-            emergenceTimeText.innerText = `临界建立... ${Math.floor((emergenceState.timeAboveThreshold/emergenceState.REQUIRED_FRAMES)*100)}%`;
-            uiValOrder.className = "text-xl font-mono font-bold text-yellow-400";
+            st.innerText = "相变中 (对抗系统熵)";
+            ind.className = "w-3 h-3 rounded-full bg-yellow-400 animate-ping";
+            over.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-yellow-900/80 border border-yellow-600 shadow flex items-center gap-3";
+            timeTx.innerText = `临界建立... ${Math.floor((emergenceState.timeAboveThreshold/emergenceState.REQUIRED_FRAMES)*100)}%`;
         } else if (emergenceState.status === 'emerged') {
-            statusText.innerText = "涌现达成 (宏观有序)";
-            statusIndicator.className = "w-3 h-3 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]";
-            statusOverlay.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-green-900/80 border border-green-500 shadow-[0_0_15px_rgba(74,222,128,0.3)] flex items-center gap-3";
-            emergenceTimeText.innerText = `达成时刻: T = ${emergenceState.emergenceTime}`;
-            uiValOrder.className = "text-xl font-mono font-bold text-green-400";
+            if (currentModel === 'swarmalator') st.innerText = "涌现达成 (相位彩虹相分离)";
+            else if (currentModel === 'pso') st.innerText = "涌现达成 (目标坍缩/优化完成)";
+            else if (currentModel === 'olfati') st.innerText = "涌现达成 (完美李雅普诺夫晶格)";
+            else if (currentModel === 'nematic') st.innerText = "涌现达成 (向列液晶相)";
+            else if (currentModel === 'predator') st.innerText = "涌现达成 (防御逃逸/液泡形成)";
+            else st.innerText = struct ? "涌现达成 (巨大晶簇/涡旋)" : "涌现达成 (宏观有序流体)";
+            
+            ind.className = "w-3 h-3 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]";
+            over.className = "absolute top-4 left-4 px-4 py-2 rounded-lg bg-green-900/80 border border-green-500 shadow-[0_0_15px_rgba(74,222,128,0.3)] flex items-center gap-3";
+            timeTx.innerText = `达成时刻: T = ${emergenceState.emergenceTime}`;
         }
     }
 
-    // ==========================================
-    // 5. 渲染与循环
-    // ==========================================
     function drawChart() {
         chartCtx.clearRect(0, 0, chartW, chartH);
+        chartCtx.strokeStyle = 'rgba(255,255,255,0.1)'; chartCtx.lineWidth = 1;
+        chartCtx.beginPath(); chartCtx.moveTo(0, chartH/2); chartCtx.lineTo(chartW, chartH/2); chartCtx.stroke();
         
-        // 绘制坐标系辅助线
-        chartCtx.strokeStyle = 'rgba(255,255,255,0.1)';
-        chartCtx.lineWidth = 1;
-        chartCtx.beginPath();
-        chartCtx.moveTo(0, chartH/2); chartCtx.lineTo(chartW, chartH/2);
-        chartCtx.stroke();
-        
-        chartCtx.fillStyle = 'rgba(148, 163, 184, 0.4)';
-        chartCtx.font = '10px sans-serif';
-        chartCtx.fillText("1.0", 5, 12);
-        chartCtx.fillText("0.5", 5, chartH/2 - 2);
-        chartCtx.fillText("0.0", 5, chartH - 5);
+        chartCtx.fillStyle = 'rgba(148, 163, 184, 0.4)'; chartCtx.font = '10px sans-serif';
+        chartCtx.fillText("1.0", 5, 12); chartCtx.fillText("0.5", 5, chartH/2 - 2); chartCtx.fillText("0.0", 5, chartH - 5);
 
-        let len = historyOrder.length;
-        if (len === 0) return;
+        let len = historyOrder.length; if (len === 0) return;
+        let struct = isStructuralModel(currentModel);
 
-        // 绘制 LCC 曲线 (橙色)
-        chartCtx.beginPath();
-        chartCtx.strokeStyle = 'rgba(251, 146, 60, 0.8)'; // orange-400
-        chartCtx.lineWidth = 1.5;
+        chartCtx.beginPath(); chartCtx.strokeStyle = struct ? 'rgba(251, 146, 60, 1)' : 'rgba(251, 146, 60, 0.4)'; 
+        chartCtx.lineWidth = struct ? 2.5 : 1.5;
         for (let i = 0; i < len; i++) {
-            let px = (i / MAX_HISTORY) * chartW;
-            let py = chartH - (historyLCC[i] * chartH);
+            let px = (i / MAX_HISTORY) * chartW, py = chartH - (historyLCC[i] * chartH);
             if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
         }
         chartCtx.stroke();
 
-        // 绘制 Order 曲线 (天蓝色)
-        chartCtx.beginPath();
-        chartCtx.strokeStyle = 'rgba(56, 189, 248, 1)'; // sky-400
-        chartCtx.lineWidth = 2;
+        chartCtx.beginPath(); chartCtx.strokeStyle = MODEL_COLORS[currentModel];
+        if(struct) chartCtx.globalAlpha = 0.3; chartCtx.lineWidth = struct ? 1.0 : 2.0;
         for (let i = 0; i < len; i++) {
-            let px = (i / MAX_HISTORY) * chartW;
-            let py = chartH - (historyOrder[i] * chartH);
+            let px = (i / MAX_HISTORY) * chartW, py = chartH - (historyOrder[i] * chartH);
             if (i === 0) chartCtx.moveTo(px, py); else chartCtx.lineTo(px, py);
         }
-        chartCtx.stroke();
+        chartCtx.stroke(); chartCtx.globalAlpha = 1.0;
 
-        // 涌现时刻标记线
         if (emergenceState.status === 'emerged' && emergenceState.emergenceTime !== null) {
-            // 计算涌现发生点在图表上的位置
             let timeAgo = simTime - emergenceState.emergenceTime;
             if (timeAgo < MAX_HISTORY) {
                 let px = chartW - (timeAgo / MAX_HISTORY) * chartW;
-                chartCtx.beginPath();
-                chartCtx.strokeStyle = 'rgba(74, 222, 128, 0.5)'; // green
-                chartCtx.setLineDash([4, 4]);
-                chartCtx.moveTo(px, 0);
-                chartCtx.lineTo(px, chartH);
-                chartCtx.stroke();
-                chartCtx.setLineDash([]);
-                chartCtx.fillStyle = 'rgba(74, 222, 128, 0.8)';
-                chartCtx.fillText("涌现点", px + 4, chartH/2 + 15);
+                chartCtx.beginPath(); chartCtx.strokeStyle = 'rgba(74, 222, 128, 0.5)'; 
+                chartCtx.setLineDash([4, 4]); chartCtx.moveTo(px, 0); chartCtx.lineTo(px, chartH); chartCtx.stroke();
+                chartCtx.setLineDash([]); chartCtx.fillStyle = 'rgba(74, 222, 128, 0.8)';
+                chartCtx.fillText("相变点", px + 4, chartH/2 + 15);
             }
         }
     }
 
     function animate() {
         simTime++;
-        
-        // 残影背景
-        simCtx.fillStyle = 'rgba(15, 23, 42, 0.3)';
-        simCtx.fillRect(0, 0, cw, ch);
-
-        // 更新个体
-        for (let b of boids) {
-            b.flock(boids, currentNoise);
-            b.update();
-            b.edges(cw, ch);
-            b.draw(simCtx);
+        if(currentModel === 'pso') {
+            simCtx.fillStyle = 'rgba(15, 23, 42, 0.6)'; simCtx.fillRect(0, 0, cw, ch);
+            simCtx.beginPath(); simCtx.arc(cw/2, ch/2, 20, 0, Math.PI*2);
+            simCtx.strokeStyle = 'rgba(234, 179, 8, 0.2)'; simCtx.lineWidth = 2; simCtx.stroke();
+            simCtx.beginPath(); simCtx.arc(cw/2, ch/2, 5, 0, Math.PI*2);
+            simCtx.fillStyle = 'rgba(234, 179, 8, 0.5)'; simCtx.fill();
+        } else if (currentModel === 'predator') {
+            simCtx.fillStyle = 'rgba(15, 23, 42, 0.5)'; simCtx.fillRect(0, 0, cw, ch);
+        } else if (currentModel === 'nematic') {
+            simCtx.fillStyle = 'rgba(15, 23, 42, 0.4)'; simCtx.fillRect(0, 0, cw, ch);
+        } else {
+            simCtx.fillStyle = 'rgba(15, 23, 42, 0.35)'; simCtx.fillRect(0, 0, cw, ch);
         }
 
-        // 数学分析
+        for (let a of agents) {
+            a.step(agents, currentModel, currentNoise, cw, ch);
+            a.edges(cw, ch);
+            a.draw(simCtx, currentModel);
+        }
+
         let stats = analyzeSwarm();
-        
-        // 记录历史数据
-        historyOrder.push(stats.order);
-        historyLCC.push(stats.lccRatio);
-        if (historyOrder.length > MAX_HISTORY) {
-            historyOrder.shift();
-            historyLCC.shift();
-        }
+        historyOrder.push(stats.order); historyLCC.push(stats.lccRatio);
+        if (historyOrder.length > MAX_HISTORY) { historyOrder.shift(); historyLCC.shift(); }
 
-        // 状态机处理
-        checkEmergence(stats.order);
+        checkEmergence(stats);
         
-        // UI 更新 (限制更新频率防卡顿)
         if (simTime % 3 === 0) {
             uiValOrder.innerText = stats.order.toFixed(3);
             uiValLCC.innerText = (stats.lccRatio * 100).toFixed(1) + "%";
@@ -561,19 +1362,11 @@
             uiValTime.innerText = simTime;
             updateStatusUI();
         }
-
         drawChart();
-        
         requestAnimationFrame(animate);
     }
 
-    // 初始化启动
-    window.onload = () => {
-        resize();
-        resetSimulation();
-        animate();
-    };
-
+    window.onload = () => { resize(); resetSimulation(); animate(); };
 </script>
 </body>
 </html>
